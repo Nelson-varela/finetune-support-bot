@@ -1,79 +1,82 @@
-# Asistente de soporte al cliente — fine-tuning con LoRA/QLoRA
+# Customer Support Assistant — LoRA/QLoRA Fine-Tuning
 
-Proyecto de aprendizaje: fine-tuning de un LLM pequeño (Qwen2.5-3B-Instruct)
-para convertirlo en un asistente de soporte especializado de **TiendaNova**,
-una tienda online de electrónica ficticia, usando LoRA/QLoRA con
-[Unsloth](https://github.com/unslothai/unsloth) en una GPU local.
+Learning project: fine-tuning a small LLM (Qwen2.5-3B-Instruct) into a
+specialized support assistant for **TiendaNova**, a fictional online
+electronics store, using LoRA/QLoRA with
+[Unsloth](https://github.com/unslothai/unsloth) on a local GPU.
 
-## Por qué este proyecto
+Note: the training data and the bot's conversations are in **Spanish**,
+since TiendaNova is a Spanish-speaking business. The code, comments and
+docs are in English for portfolio readability.
 
-Portafolio orientado a un primer empleo en IA/ML: un fine-tune bien
-documentado de un modelo pequeño, con dataset propio, evaluación honesta
-(incluyendo sus limitaciones) y demo funcionando, en menos de 3 minutos de
-entrenamiento sobre una GPU de consumo.
+## Why this project
+
+A portfolio piece aimed at a first job in AI/ML: a well-documented
+fine-tune of a small model, with a custom dataset, honest evaluation
+(including its limitations), and a working demo, trained in under 3
+minutes on a consumer GPU.
 
 ## Stack
 
-- **Modelo base:** `unsloth/Qwen2.5-3B-Instruct-bnb-4bit` (4-bit)
-- **Método:** LoRA (r=16) sobre QLoRA, vía Unsloth + `trl.SFTTrainer`
-- **Hardware:** GPU local (RTX 3090, 24GB) — el fine-tune corre cómodo con 8-12GB
-- **Dataset:** 128 ejemplos propios (prompt/completion), 14 categorías de soporte
+- **Base model:** `unsloth/Qwen2.5-3B-Instruct-bnb-4bit` (4-bit)
+- **Method:** LoRA (r=16) on top of QLoRA, via Unsloth + `trl.SFTTrainer`
+- **Hardware:** local GPU (RTX 3090, 24GB) — the fine-tune comfortably fits in 8-12GB
+- **Dataset:** 128 custom prompt/completion examples across 14 support categories
 
-## Estructura
+## Project structure
 
-| Archivo | Qué hace |
+| File | What it does |
 |---|---|
-| [01_test_base_model.py](01_test_base_model.py) | Prueba el modelo base sin fine-tuning ("antes") |
-| [02_build_dataset.py](02_build_dataset.py) | Genera el dataset (`data/train.jsonl`, `data/val.jsonl`) |
-| [03_train.py](03_train.py) | Entrena el adapter LoRA y lo guarda en `adapter/` |
-| [04_evaluate.py](04_evaluate.py) | Compara respuestas base vs. fine-tuned ("antes/después") |
-| [05_demo.py](05_demo.py) | Demo interactiva con Gradio |
-| [PLAN.md](PLAN.md) | Bitácora del proyecto paso a paso |
+| [01_test_base_model.py](01_test_base_model.py) | Tests the base model with no fine-tuning ("before") |
+| [02_build_dataset.py](02_build_dataset.py) | Builds the dataset (`data/train.jsonl`, `data/val.jsonl`) |
+| [03_train.py](03_train.py) | Trains the LoRA adapter and saves it to `adapter/` |
+| [04_evaluate.py](04_evaluate.py) | Compares base vs. fine-tuned responses ("before/after") |
+| [05_demo.py](05_demo.py) | Interactive Gradio demo |
+| [PLAN.md](PLAN.md) | Step-by-step project log |
 
-## Cómo correrlo
+## How to run it
 
 ```powershell
-.\.venv\Scripts\python.exe 02_build_dataset.py   # genera el dataset
-.\.venv\Scripts\python.exe 03_train.py           # entrena (~2-3 min en RTX 3090)
-.\.venv\Scripts\python.exe 04_evaluate.py         # compara antes/después
-.\.venv\Scripts\python.exe 05_demo.py             # demo en http://127.0.0.1:7860
+.\.venv\Scripts\python.exe 02_build_dataset.py   # builds the dataset
+.\.venv\Scripts\python.exe 03_train.py           # trains (~2-3 min on an RTX 3090)
+.\.venv\Scripts\python.exe 04_evaluate.py         # before/after comparison
+.\.venv\Scripts\python.exe 05_demo.py             # demo at http://127.0.0.1:7860
 ```
 
-## Resultados
+## Results
 
-El fine-tuning bajó la pérdida de entrenamiento de 2.9 a 0.02 en 8 épocas
-(~2.5 min). El modelo pasó de dar respuestas genéricas (o directamente
-alucinadas — el modelo base llegó a mencionar "Alibaba Cloud" y "Facebook")
-a responder con las políticas exactas de TiendaNova: plazos de devolución,
-política de envíos, garantía, manejo de productos dañados, y mantiene su
-rol ante preguntas fuera de dominio.
+Fine-tuning brought training loss down from 2.9 to 0.02 over 8 epochs
+(~2.5 min). The model went from giving generic (or outright hallucinated —
+the base model mentioned "Alibaba Cloud" and "Facebook" at one point)
+answers to responding with TiendaNova's exact policies: return windows,
+shipping policy, warranty, handling damaged products, and it stays in
+character on out-of-domain questions.
 
-## Limitación conocida: lógica numérica de umbral
+## Known limitation: numeric threshold reasoning
 
-El modelo **no aprendió de forma confiable a comparar números contra el
-límite de 30 días** de la política de devoluciones. Ejemplo: ante "compré
-hace 35 días, ¿lo puedo devolver?" (que debería ser rechazado por estar
-fuera de plazo), el modelo a veces responde como si estuviera dentro del
-plazo — incluso habiendo visto ese ejemplo casi textual en el entrenamiento.
+The model **did not reliably learn to compare numbers against the 30-day**
+return policy threshold. Example: asked "I bought it 35 days ago, can I
+return it?" (which should be rejected as past the window), the model
+sometimes responds as if it were still within the window — even after
+seeing a near-identical example during training.
 
-Esto **no es un bug de la implementación**: es una limitación conocida de
-hacer fine-tuning con pocos ejemplos (~100-150) sobre un modelo de 3B — el
-modelo aprende muy bien tono, vocabulario y estructura de respuesta, pero
-la aritmética/comparación numérica exacta requiere muchos más ejemplos (o
-no es el enfoque correcto en absoluto).
+This is **not an implementation bug**: it's a known limitation of
+fine-tuning on a small dataset (~100-150 examples) over a 3B model — the
+model learns tone, vocabulary and response structure very well, but exact
+numeric comparison needs far more examples (or isn't the right approach
+at all).
 
-**La solución correcta en producción no es "más fine-tuning"**: la
-elegibilidad para una devolución debería calcularse con una función
-determinista (comparar la fecha real del pedido contra la fecha actual) y
-pasarle el resultado ya calculado al modelo — no confiar en que el LLM
-cuente y compare días él mismo. El fine-tuning es la herramienta correcta
-para enseñar tono, formato y políticas cualitativas; no para aritmética
-exacta.
+**The correct production fix isn't "more fine-tuning"**: return eligibility
+should be computed with a deterministic function (comparing the actual
+order date against today) and the result passed to the model already
+computed — not trusting the LLM to count and compare days itself.
+Fine-tuning is the right tool for teaching tone, format and qualitative
+policy; not exact arithmetic.
 
-## Próximos pasos posibles
+## Possible next steps
 
-- Publicar el adapter en Hugging Face Hub
-- Integrar una función de verificación de fecha de pedido (tool calling)
-  en vez de confiar en el conteo de días del modelo
-- Ampliar el dataset con más ejemplos límite si se quiere seguir explorando
-  el problema de la lógica numérica
+- Publish the adapter on Hugging Face Hub
+- Integrate an order-date verification function (tool calling) instead of
+  relying on the model's day-counting
+- Expand the dataset with more boundary examples if exploring the numeric
+  reasoning problem further is of interest

@@ -1,8 +1,7 @@
 """
-Paso 6: compara las respuestas del modelo ANTES (base) vs DESPUES
-(fine-tuned con el adapter LoRA) sobre las mismas preguntas, mas un par
-de preguntas nuevas para ver si generaliza (no estaban tal cual en el
-dataset de entrenamiento).
+Step 6: compares the model's BEFORE (base) vs AFTER (fine-tuned with the
+LoRA adapter) responses on the same questions, plus a couple of new ones
+to check generalization (not verbatim in the training dataset).
 """
 
 from unsloth import FastLanguageModel
@@ -10,11 +9,11 @@ from unsloth import FastLanguageModel
 MAX_SEQ_LENGTH = 2048
 
 preguntas = [
-    # Las mismas 3 de 01_test_base_model.py, para comparar antes/despues
+    # Same 3 questions as 01_test_base_model.py, to compare before/after
     "Quiero devolver un producto que compre hace 10 dias, ¿que hago?",
     "¿Hacen envios a otros paises?",
     "Mi pedido llego roto, ¿me pueden devolver el dinero?",
-    # Nuevas, con otra redaccion, para probar generalizacion
+    # New ones, reworded, to test generalization
     "Llevo 40 dias con el producto y no funciona bien, ¿lo puedo devolver?",
     "¿Sabes contar chistes?",
 ]
@@ -42,7 +41,7 @@ def cargar_y_probar(model_name, etiqueta):
         respuesta = tokenizer.decode(output[0][inputs.shape[1]:], skip_special_tokens=True)
         respuestas.append(respuesta)
 
-    # Liberar memoria antes de cargar el otro modelo
+    # Free up memory before loading the other model
     del model
     import torch
     torch.cuda.empty_cache()
@@ -55,8 +54,8 @@ respuestas_finetuned = cargar_y_probar("adapter", "FINE-TUNED")
 
 for pregunta, r_base, r_ft in zip(preguntas, respuestas_base, respuestas_finetuned):
     print("=" * 70)
-    print(f"PREGUNTA: {pregunta}")
-    print(f"\n--- ANTES (base) ---\n{r_base}")
-    print(f"\n--- DESPUES (fine-tuned TiendaNova) ---\n{r_ft}")
+    print(f"QUESTION: {pregunta}")
+    print(f"\n--- BEFORE (base) ---\n{r_base}")
+    print(f"\n--- AFTER (fine-tuned TiendaNova) ---\n{r_ft}")
 
 print("=" * 70)

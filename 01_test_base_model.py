@@ -1,6 +1,9 @@
 """
-Paso 3: descarga el modelo base (Qwen2.5-3B-Instruct) en 4-bit y prueba
-como responde SIN fine-tuning, para tener un punto de comparacion "antes".
+Step 3: download the base model (Qwen2.5-3B-Instruct) in 4-bit and test
+how it responds WITHOUT fine-tuning, to get a "before" baseline.
+
+Note: the test questions are in Spanish because TiendaNova is a
+Spanish-speaking business (see the dataset in 02_build_dataset.py).
 """
 
 from unsloth import FastLanguageModel
@@ -34,7 +37,7 @@ for pregunta in preguntas_de_prueba:
     respuesta = tokenizer.decode(output[0][inputs.shape[1]:], skip_special_tokens=True)
 
     print("=" * 60)
-    print(f"PREGUNTA: {pregunta}")
-    print(f"RESPUESTA (modelo base, sin fine-tuning):\n{respuesta}")
+    print(f"QUESTION: {pregunta}")
+    print(f"RESPONSE (base model, no fine-tuning):\n{respuesta}")
 
 print("=" * 60)

@@ -1,10 +1,13 @@
 """
-Paso 7: demo interactiva con Gradio para chatear con el asistente de
-soporte de TiendaNova ya afinado (adapter LoRA en adapter/).
+Step 7: interactive Gradio demo to chat with the fine-tuned TiendaNova
+support assistant (LoRA adapter in adapter/).
 
-Correr con: .venv\\Scripts\\python.exe 05_demo.py
-Luego abrir en el navegador la URL local que imprime (normalmente
+Run with: .venv\\Scripts\\python.exe 05_demo.py
+Then open the local URL it prints in your browser (usually
 http://127.0.0.1:7860).
+
+Note: the UI text below is in Spanish on purpose, since this is a demo
+of a Spanish-speaking customer support bot.
 """
 
 import gradio as gr

@@ -1,12 +1,12 @@
 """
-Paso 5: fine-tuning con LoRA/QLoRA sobre Qwen2.5-3B-Instruct usando el
-dataset de soporte de TiendaNova generado en 02_build_dataset.py.
+Step 5: LoRA/QLoRA fine-tuning on Qwen2.5-3B-Instruct using the
+TiendaNova support dataset built in 02_build_dataset.py.
 
-Guarda el adapter LoRA entrenado en adapter/.
+Saves the trained LoRA adapter to adapter/.
 """
 
-# Unsloth debe importarse antes que trl/transformers/peft para que sus
-# optimizaciones y parches se apliquen correctamente.
+# Unsloth must be imported before trl/transformers/peft so its
+# optimizations and patches apply correctly.
 from unsloth import FastLanguageModel
 
 from datasets import load_dataset
@@ -23,7 +23,7 @@ model, tokenizer = FastLanguageModel.from_pretrained(
     load_in_4bit=True,
 )
 
-# LoRA: solo entrenamos matrices pequeñas nuevas, no el modelo completo.
+# LoRA: only train small new matrices, not the full model.
 model = FastLanguageModel.get_peft_model(
     model,
     r=16,
@@ -79,4 +79,4 @@ trainer.train()
 
 model.save_pretrained(ADAPTER_DIR)
 tokenizer.save_pretrained(ADAPTER_DIR)
-print(f"\nAdapter LoRA guardado en {ADAPTER_DIR}/")
+print(f"\nLoRA adapter saved to {ADAPTER_DIR}/")
