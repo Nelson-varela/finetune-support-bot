@@ -1,0 +1,9 @@
+.venv/
+outputs/
+unsloth_compiled_cache/
+__pycache__/
+*.pyc
+
+# El adapter entrenado (~120MB, supera el limite de GitHub) se publica
+# en Hugging Face Hub en vez de en este repo. Ver README.md.
+adapter/
